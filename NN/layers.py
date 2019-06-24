@@ -149,11 +149,37 @@ class Convolutional(MultiplicativeWeightsLayer):
         #             res[b, depth_conv] += convolve2d(self.w[d_conv, :, :, d], X[b, :, :, d])
 
     def backward_chain(self, X, y, chain):
-        return self.w.dot(chain)
+        batch, m, n, filters = X.shape
+        out_filters, kernel, _, in_filters = self.w.shape
+
+        res = np.zeros_like(X)
+
+        inverted_weights = np.flip(np.flip(self.w, 1), 2)
+
+        for b in range(batch):
+            for i in range(m):
+                for j in range(n):
+                    # for chain derivative: the matrix needs to be completely transposed (both axes) hence 2 flips
+                    # when we have stride the steps are in inverse to the stride
+                    # Weights: Picked up according to stride
+                    res[b, i, j, :] = np.tensordot(inverted_weights[:, i % self.stride::self.stride,j % self.stride::self.stride, :],
+                                                   chain[b, max(i + self.padding - (kernel - 1) // 2, 0) // self.stride: (i +self.padding + (kernel - 1) // 2) // self.stride,
+                                                   max(j + self.padding - (kernel - 1) // 2, 0) // self.stride: (j + self.padding + (kernel - 1) // 2) // self.stride, :], axes=(1, 2, 3))
+
+        return res
 
     def delta(self, X, chain):
         """ X is the 1d average input """
-        res = extend_and_repeat_axis(X,chain.shape[0],1)*extend_and_repeat_axis(chain,X.shape[0], 0)
+        batch = X.shape[0]
+        res = np.zeros_like((batch, ) + self.w.shape)
+        out_filters, kernel, _, in_filters = self.w.shape
+        for b in range(batch):
+            for i in range(kernel):
+                for j in range(kernel):
+                    res[b, :, i, j ,:] = np.dot( chain[b, :, :, :],
+                                         X[b, max(i - self.padding ,0): min(-(kernel - 1 - i - self.padding), -1):self.stride,
+                                         max(j - self.padding, 0): min(-(kernel - 1 - j - self.padding), -1):self.stride, :])
+
         if self.regularizations is not None:
             for regularization in self.regularizations:
                 res += regularization.backward_delta_weight(self.w)
