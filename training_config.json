@@ -1,0 +1,8 @@
+{
+  "batch_size": 128,
+  "epochs" : 60,
+  "learning_rate": 0.1,
+  "decay_epoch_step": 20,
+  "decay_rate": 0.1,
+  "normalize": true
+}

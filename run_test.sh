@@ -1,0 +1,1 @@
+python3 main.py --trained_net_path /home/eli/Eli/bio_algo_hw/hw1/results/net2/net2_e_3_ta_62_20_va_21_20.pckl --val_data_path /home/eli/Eli/bio_algo_hw/hw1/data/validate.csv --test_results_file /home/eli/Eli/bio_algo_hw/hw1/validation_check/aaa/res.txt

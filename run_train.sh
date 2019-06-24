@@ -1,0 +1,1 @@
+python3 main.py --net_name net2 --batch_size 32 --backup_folder /home/eli/Eli/bio_algo_hw/hw1/results/net2  --train_data_path /home/eli/Eli/bio_algo_hw/hw1/data/train.csv --val_data_path /home/eli/Eli/bio_algo_hw/hw1/data/validate.csv
