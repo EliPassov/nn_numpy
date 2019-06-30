@@ -5,7 +5,15 @@ Neural network implementation in numpy. Designed to run on a textualized version
 * standard python 3 libraries
 * numpy
 * pandas (optional for quicker data loading)
+* Cython
 * The custom textualized Cifar dataset files
+
+## Install
+
+To build cython file, in main folder run:
+```bash
+python3 setup.py build_ext --inplace
+```
 
 # Running
 
