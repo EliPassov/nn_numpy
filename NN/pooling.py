@@ -39,31 +39,32 @@ class Maxpool(StaticLayer):
 
     def _no_pixel_reuse_forward(self, X):
         new_shape = list(X.shape)
-        new_shape = new_shape[:-2] + [new_shape[-2] // self.stride , self.stride, new_shape[-1] // self.stride, self.stride]
-        res = X.reshape(tuple(new_shape))
+        new_shape = [new_shape[0], new_shape[1] // self.stride , self.stride, new_shape[2] // self.stride, self.stride, new_shape[3]]
+        res = X.reshape(new_shape)
         transpose_axes = list(range(len(new_shape)))
-        transpose_axes[-3], transpose_axes[-2] = transpose_axes[-2], transpose_axes[-3]
-        new_shape[-3], new_shape[-2] = new_shape[-2], new_shape[-3]
+        transpose_axes[2], transpose_axes[3] = transpose_axes[3], transpose_axes[2]
+        new_shape[2], new_shape[3] = new_shape[3], new_shape[2]
         res = res.transpose(tuple(transpose_axes))
-        res = res.reshape(tuple(new_shape[:-2]) + (-1,))
-        self.backward_indices = res.argmax(-1)
-        return res.max(-1)
+        res = res.reshape(tuple(new_shape[:-3]) + (-1,new_shape[-1]))
+        self.backward_indices = res.argmax(-2)
+        return res.max(-2)
 
     def forward(self, X):
-        if X.shape[-2] % self.kernel > 0 or X.shape[-1] % self.kernel > 0:
+        if X.shape[1] % self.kernel > 0 or X.shape[2] % self.kernel > 0:
             raise NotImplementedError("Tensor shape not dividable by kernel is not supported")
         return self.forward_algo(X)
 
     def backward_chain(self, X, y, chain):
-        indices = np.zeros((chain.size, ) + (self.kernel*self.kernel,))
+        indices = np.zeros((chain.size, ) + (self.kernel*self.kernel,), dtype=np.float32)
         indices[np.arange(chain.size), self.backward_indices.reshape(-1)] = 1
         # indices = indices.reshape(chain.shape + (self.kernel*self.kernel,))
-        reshaped_chain = chain.repeat(self.kernel*self.kernel).reshape((-1,self.kernel*self.kernel))
+        reshaped_chain = chain.repeat(self.kernel * self.kernel).reshape((-1, self.kernel * self.kernel))
         result = reshaped_chain * indices
         transpose_axes = list(range(len(chain.shape)+2))
-        transpose_axes[-3], transpose_axes[-2] = transpose_axes[-2], transpose_axes[-3]
-        final_shape = list(chain.shape)
-        final_shape[-2], final_shape[-1] = final_shape[-2] * self.kernel, final_shape[-1] * self.kernel
+        transpose_axes[2], transpose_axes[3] = transpose_axes[3], transpose_axes[2]
+        # final_shape = list(chain.shape)
+        # final_shape[1], final_shape[2] = final_shape[1] * self.kernel, final_shape[2] * self.kernel
+        final_shape = X.shape
         result = result.reshape(chain.shape + (self.kernel, self.kernel)).transpose(transpose_axes).reshape(tuple(final_shape))
 
         return result

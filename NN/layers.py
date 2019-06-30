@@ -7,13 +7,15 @@ from .initializations import normal_dist_initialization, xavier_initialization
 from .utils import extend_and_repeat_axis
 from .base import MultiplicativeWeightsLayer, AddativeWeightsLayer, StaticLayer
 
+from conv_cython import conv_forward, conv_backward, conv_delta, conv_backward_delta_combined
+
 
 class Bias(AddativeWeightsLayer):
     def init_weights(self, size):
-        self.w = np.zeros(size)
+        self.w = np.zeros(size, dtype=np.float32)
 
     def forward(self, X):
-        assert X.shape[1:] == self.w.shape
+        assert X.shape[-1:] == self.w.shape
         return X + self.w
         # return X+extend_and_repeat_axis(self.w, X.shape[0], 0)
 
@@ -21,7 +23,10 @@ class Bias(AddativeWeightsLayer):
         return chain.copy()
 
     def delta(self, X, chain):
-        return chain.copy()
+        res = chain.copy()
+        while len(res.shape) > 2:
+            res = res.mean(-2)
+        return res
 
 
 class FullyConnected(MultiplicativeWeightsLayer):
@@ -37,7 +42,7 @@ class FullyConnected(MultiplicativeWeightsLayer):
         batch, n_in = X.shape
         w_in, w_out = self.w.shape
         assert w_in == n_in
-        res = np.zeros((batch, w_out))
+        res = np.zeros((batch, w_out), dtype=np.float32)
 
         for b in range(batch):
             res[b] = self.w.transpose().dot(X[b])
@@ -45,14 +50,14 @@ class FullyConnected(MultiplicativeWeightsLayer):
         return res
 
     def backward_chain(self, X, y, chain):
-        return np.tensordot(chain, self.w , axes=(-1,-1))
+        return np.tensordot(chain, self.w , axes=(-1, -1))
 
     def delta(self, X, chain):
         """ X is the 1d average input """
 
         # This is quicker then any of the variants below which are roughly the same, and this is sad since for is used.
         # Also this is the bulk of run time
-        res = np.zeros((X.shape[0], X.shape[1], chain.shape[1]))
+        res = np.zeros((X.shape[0], X.shape[1], chain.shape[1]), dtype=np.float32)
         for b in range(X.shape[0]):
             res[b] = np.dot(X[b].reshape(-1,1) , chain[b].reshape(1,-1))
 
@@ -85,11 +90,13 @@ class Convolutional(MultiplicativeWeightsLayer):
     #             w = normal_dist_initialization((input_depth, conv_size, conv_size, conv_depth))
     #     self.w = w
 
-    def __init__(self, in_filters, out_filters, kernel, stride=1,padding=0, w=None):
+    def __init__(self, in_filters, out_filters, kernel, stride=1,padding=0, w=None, use_combined=True):
         if padding > 0 and kernel // 2 != padding:
             warn('Padding is neither zero nor compatible with kernel size')
         self.stride = stride
         self.padding = padding
+        self.use_combined = use_combined
+        self.delta_cache = None
 
         # assert len(size.shape) == 3
         size = (out_filters, kernel, kernel, in_filters)
@@ -97,6 +104,15 @@ class Convolutional(MultiplicativeWeightsLayer):
 
     def init_weights(self, size):
         self.w = xavier_initialization(size)
+
+    def forward(self, X):
+        return self.forward_cython(X)
+
+    def backward_chain(self, X, y, chain):
+        return self.backward_chain_cython(X, y, chain)
+
+    def delta(self, X, chain):
+        return self.delta_cython(X, chain)
 
     def forward_manual_one_by_one(self, X):
         assert len(X.shape) == 4
@@ -116,7 +132,21 @@ class Convolutional(MultiplicativeWeightsLayer):
                                     conv_res += self.w[d_conv, conv_size - 1 - k, conv_size - 1 - l, d] * X[b, i + k, j + l, d]
                         res[b, i, j, d_conv] = conv_res
 
-    def forward(self, X):
+    def forward_using_scipy(self, X):
+        raise NotImplementedError('ignore this for now')
+
+        # assert len(X.shape) == 4
+        # assert len(self.w.shape) == 4
+        # batch, m, n, depth_x = X.shape
+        # depth_conv, conv_size, _, dd = self.w.shape
+        # assert dd == depth_x
+        # res = np.zeros((batch, m - conv_size, n - conv_size, depth_conv))
+        # for b in range(batch):
+        #     for d_conv in range(depth_conv):
+        #         for d in range(depth_x):
+        #             res[b, depth_conv] += convolve2d(self.w[d_conv, :, :, d], X[b, :, :, d])
+
+    def forward_numpy(self, X):
         assert len(X.shape) == 4
         assert len(self.w.shape) == 4
         if self.padding > 0:
@@ -134,21 +164,7 @@ class Convolutional(MultiplicativeWeightsLayer):
                         # res[b, i, j, k] = np.sum(
                         #     self.w[k, :, :, :] * X[b, i:i + kernel, j:j + kernel, :])
 
-    def forward_using_scipy(self, X):
-        raise NotImplementedError('ignore this for now')
-
-        # assert len(X.shape) == 4
-        # assert len(self.w.shape) == 4
-        # batch, m, n, depth_x = X.shape
-        # depth_conv, conv_size, _, dd = self.w.shape
-        # assert dd == depth_x
-        # res = np.zeros((batch, m - conv_size, n - conv_size, depth_conv))
-        # for b in range(batch):
-        #     for d_conv in range(depth_conv):
-        #         for d in range(depth_x):
-        #             res[b, depth_conv] += convolve2d(self.w[d_conv, :, :, d], X[b, :, :, d])
-
-    def backward_chain(self, X, y, chain):
+    def backward_chain_numpy(self, X, y, chain):
         batch, m, n, filters = X.shape
         out_filters, kernel, _, in_filters = self.w.shape
 
@@ -168,7 +184,7 @@ class Convolutional(MultiplicativeWeightsLayer):
 
         return res
 
-    def delta(self, X, chain):
+    def delta_numpy(self, X, chain):
         """ X is the 1d average input """
         batch = X.shape[0]
         res = np.zeros_like((batch, ) + self.w.shape)
@@ -179,6 +195,28 @@ class Convolutional(MultiplicativeWeightsLayer):
                     res[b, :, i, j ,:] = np.dot( chain[b, :, :, :],
                                          X[b, max(i - self.padding ,0): min(-(kernel - 1 - i - self.padding), -1):self.stride,
                                          max(j - self.padding, 0): min(-(kernel - 1 - j - self.padding), -1):self.stride, :])
+
+        if self.regularizations is not None:
+            for regularization in self.regularizations:
+                res += regularization.backward_delta_weight(self.w)
+        return res
+
+    def forward_cython(self, X):
+        return np.array(conv_forward(X, self.w, self.stride, self.padding))
+
+    def backward_chain_cython(self, X, y, chain):
+        if self.use_combined:
+            backward_chain, delta = conv_backward_delta_combined(X, self.w, chain, self.stride, self.padding)
+            self.delta_cache = np.array(delta)
+            return np.array(backward_chain)
+        else:
+            return np.array(conv_backward(X, self.w, chain, self.stride, self.padding))
+
+    def delta_cython(self, X, chain):
+        if self.use_combined:
+            res = self.delta_cache
+        else:
+            res = np.array(conv_delta(X, self.w, chain, self.stride, self.padding))
 
         if self.regularizations is not None:
             for regularization in self.regularizations:

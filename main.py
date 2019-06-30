@@ -4,6 +4,7 @@ from enum import Enum
 
 from DataSets.cifar10_text import CifarLoader
 from Models.cifar10_fc_models import *
+from Models.cifar10_conv_models import *
 from test_validation import run_test, run_validation
 from train import run_train
 

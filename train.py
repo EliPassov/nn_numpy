@@ -1,5 +1,6 @@
 import os
 import datetime as dtm
+from warnings import warn
 
 import numpy as np
 
@@ -10,7 +11,7 @@ def run_train(net, write_folder, train_loader, val_loader, net_name, training_co
     if not os.path.exists(write_folder):
         os.mkdir(write_folder)
     elif 'test' not in write_folder:
-        raise ValueError('Trying to run on existing folder!!! {}'.format(write_folder))
+        warn('Trying to run on existing folder!!! {}'.format(write_folder))
     log_path = os.path.join(write_folder,"log.txt")
     with open(log_path, 'w') as f:
         f.write('time, epoch, train_loss, train_accuracy, test_accuracy, learning rate\n')
@@ -34,7 +35,7 @@ def run_train(net, write_folder, train_loader, val_loader, net_name, training_co
             # print('New lr %.5f' % lr)
         for b in range(train_loader.batches):
             data, label = train_loader.get_batch()
-            label_one_hot = np.zeros((batch_size, 10))
+            label_one_hot = np.zeros((batch_size, 10), dtype=np.float32)
             label_one_hot[np.arange(batch_size), label] = 1
             batch_loss, mid_res = net.train_prop(data, label_one_hot, lr)
 

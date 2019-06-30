@@ -46,6 +46,8 @@ class CifarLoader:
         if normalize:
             self.data = (self.data - 0.47462174)/0.2513756 # values calculated from train
 
+        self.data = np.transpose(self.data.reshape(-1,3,32,32), (0,2,3,1))
+
         self.reset()
 
         self.data_size = self.data.shape[0]
