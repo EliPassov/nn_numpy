@@ -2,6 +2,8 @@
 build/
 conv_cython.html
 __pycache__
+NN/__pycache__
+DataSets/__pycache__
 *.pyc
 *.log
 *.idea
