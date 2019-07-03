@@ -5,7 +5,7 @@ import pandas as pd
 
 
 class CifarLoader:
-    def __init__(self, data_path, has_labels, batch_size, allow_partial_batch=False, normalize=True, use_pandas=True):
+    def __init__(self, data_path, has_labels, batch_size, allow_partial_batch=False, normalize=True, use_pandas=True, transform = lambda x : x):
         """
         Provides a data loader which provides a single batch when get_batch is called, after each epoch, the loader
         needs to be reset to shuffle the data using the reset function. (Reset is tricky to implement in a generator,
@@ -23,6 +23,7 @@ class CifarLoader:
         self.shuffle = has_labels and False
         self.batch_size = batch_size
         self.allow_partial_batch = allow_partial_batch
+        self.transform = transform
 
         t_start=time()
         if use_pandas:
@@ -66,10 +67,16 @@ class CifarLoader:
             new_index = min(self.running_index + self.batch_size, self.data_size)
         else:
             new_index = self.running_index + self.batch_size
+        data = self.data[self.running_index : new_index]
+
+        # Augmentations
+        for b in range(data.shape[0]):
+            data[b, ...] = self.transform(data[b, ...])
+
         if self.has_labels:
-            result = (self.data[self.running_index : new_index], self.labels[self.running_index: new_index])  #.reshape(self.batch_size, 32, 32, 3), \
+            result = (data, self.labels[self.running_index: new_index])  #.reshape(self.batch_size, 32, 32, 3), \
         else:
-            result =  self.data[self.running_index: new_index] # .reshape(self.batch_size, 32, 32, 3)
+            result =  data # .reshape(self.batch_size, 32, 32, 3)
         self.running_index = new_index
         return result
 

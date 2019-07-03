@@ -1,8 +1,11 @@
 {
   "batch_size": 128,
   "epochs" : 60,
-  "learning_rate": 0.1,
+  "learning_rate": 0.01,
   "decay_epoch_step": 20,
   "decay_rate": 0.1,
-  "normalize": true
+  "normalize": true,
+  "optimizer": "momentum",
+  "optimizer_momentum": 0.9,
+  "L2_regularization": 0.001
 }

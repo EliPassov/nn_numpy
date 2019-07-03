@@ -1,5 +1,3 @@
-import numpy as np
-
 
 class Layer(object):
     def forward(self, X):
@@ -10,6 +8,7 @@ class Layer(object):
         """ multiply chain by result for backward propagation"""
         raise NotImplementedError()
 
+
 class WeightsLayer(Layer):
     def __init__(self, size, w=None):
         self.size = size
@@ -18,16 +17,23 @@ class WeightsLayer(Layer):
         else:
             self.init_weights(size)
 
+    def set_optimizer(self, optimizer_class):
+        self.optimizer = optimizer_class(self.size)
+
     def init_weights(self, size):
         raise NotImplementedError()
 
     def delta(self, X, chain):
-        """ update weights"""
+        """ calculate weights gradient"""
         raise NotImplementedError()
 
-    def update(self, delta):
-        """ update weights"""
-        self.w += delta
+    def calc_date_and_update(self, X, chain, lr):
+        """ calculate weights gradient and update weights"""
+        delta = self.delta(X, chain)
+        # average gradient on batch
+        delta = delta.mean(0)
+        weights_update = self.optimizer(delta, lr)
+        self.w += weights_update
 
 
 class AddativeWeightsLayer(WeightsLayer):

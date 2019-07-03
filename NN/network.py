@@ -11,16 +11,21 @@ from .losses import CrossEntropy
 
 
 class Network:
-    def __init__(self, layers, loss_layer=CrossEntropy(), regularizations=None):
+    def __init__(self, layers, loss_layer=CrossEntropy()):
         assert loss_layer is None or isinstance(loss_layer, LossLayer)
         for layer in layers:
             assert isinstance(layer, Layer)
         self.layers = layers
         self.loss_layer = loss_layer
+        self.optimizer_set = False
+
+    def set_optimizer_and_regularizations(self, optimizer_class, regularizations=None):
         self.regularizations = regularizations
-        for layer in layers:
-            if isinstance(layer, MultiplicativeWeightsLayer):
-                layer.set_regularizations(regularizations)
+        for layer in self.layers:
+            if isinstance(layer, WeightsLayer):
+                layer.set_optimizer(optimizer_class)
+                if isinstance(layer, MultiplicativeWeightsLayer):
+                    layer.set_regularizations(regularizations)
 
     @classmethod
     def get_forward_network(cls, layers):
@@ -72,10 +77,9 @@ class Network:
             if isinstance(layer, WeightsLayer):
                 if time_layers:
                     t0 = time()
-                grad = layer.delta(mid_res[-i - 2], previous_chain).mean(0)
                 if time_layers:
                     t1 = time()
-                layer.update(- rate * grad)
+                layer.calc_date_and_update(mid_res[-i - 2], previous_chain, rate)
                 if time_layers:
                     print("{}, {} {} (delta & update), {:6.4f}, {:6.4f}".format(i, type(layer).__name__, layer.w.shape, t1 - t0, time() - t1))
         if time_layers:

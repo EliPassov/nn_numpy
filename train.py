@@ -1,6 +1,7 @@
 import os
 import datetime as dtm
 from warnings import warn
+from functools import partial
 
 import numpy as np
 
@@ -21,6 +22,24 @@ def run_train(net, write_folder, train_loader, val_loader, net_name, training_co
     decay_epoch_step = training_config_args['decay_epoch_step']
     decay_rate = training_config_args['decay_rate']
     batch_size = training_config_args['batch_size']
+
+
+    if training_config_args['optimizer'] == 'sgd':
+        optimizer = VanilaSGD
+    elif training_config_args['optimizer'] == 'momentum':
+        optimizer = partial(MomentumSGD, momentum=training_config_args.get('optimizer_momentum',0.9))
+    else:
+        raise ValueError('No optimizer defined in training configuration')
+
+    regularizations = []
+    if hasattr(training_config_args, 'L2_regularization'):
+        regularizations.append(L2WeightRegularization(training_config_args['L2_regularization']))
+    if hasattr(training_config_args, 'L1_regularization'):
+        regularizations.append(L1WeightRegularization(training_config_args['L1_regularization']))
+    if len(regularizations) == 0:
+        regularizations = None
+
+    net.set_optimizer_and_regularizations(optimizer, regularizations)
 
     avg_accuracy, avg_loss = 0.0, 0.0
 

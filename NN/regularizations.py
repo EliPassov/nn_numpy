@@ -29,7 +29,7 @@ class L2WeightRegularization(WeightRegularization):
         return w * self.lambda_reg
 
 
-class L1WightRegularization(WeightRegularization):
+class L1WeightRegularization(WeightRegularization):
     def __init__(self, lambda_reg):
         self.lambda_reg=lambda_reg
 

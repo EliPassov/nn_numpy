@@ -3,6 +3,7 @@ import json
 from enum import Enum
 
 from DataSets.cifar10_text import CifarLoader
+from DataSets.augmentations import STANDARD_AUGMENTATIONS
 from Models.cifar10_fc_models import *
 from Models.cifar10_conv_models import *
 from test_validation import run_test, run_validation
@@ -64,7 +65,7 @@ def parse_args(args):
 
         normalize = training_config_args['normalize']
         train_loader = CifarLoader(args.train_data_path, True, batch_size, allow_partial_batch=False,
-                                   normalize=normalize)
+                                   normalize=normalize, transform=STANDARD_AUGMENTATIONS)
     else:
         batch_size = int(args.batch_size) if args.batch_size is not None else 32
         backup_folder = None

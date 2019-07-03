@@ -90,7 +90,7 @@ class Convolutional(MultiplicativeWeightsLayer):
     #             w = normal_dist_initialization((input_depth, conv_size, conv_size, conv_depth))
     #     self.w = w
 
-    def __init__(self, in_filters, out_filters, kernel, stride=1,padding=0, w=None, use_combined=True):
+    def __init__(self, in_filters, out_filters, kernel, stride=1, padding=0, w=None, use_combined=True):
         if padding > 0 and kernel // 2 != padding:
             warn('Padding is neither zero nor compatible with kernel size')
         self.stride = stride
