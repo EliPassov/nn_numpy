@@ -41,6 +41,10 @@ class AddativeWeightsLayer(WeightsLayer):
 
 
 class MultiplicativeWeightsLayer(WeightsLayer):
+    def __init__(self, size, w=None):
+        super(MultiplicativeWeightsLayer, self).__init__(size, w)
+        self.regularizations = None
+
     def set_regularizations(self, regularizations):
         self.regularizations = regularizations
 
