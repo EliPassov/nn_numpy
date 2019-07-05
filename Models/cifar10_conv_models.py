@@ -72,3 +72,30 @@ def lenet():
     add_fc_layer(layers, 120, 84, Relu)
     add_fc_layer(layers, 84, 10, Softmax)
     return Network(layers)
+
+
+def lenet_dropout():
+    layers = []
+    add_conv_layer(layers, 3, 6, 5, 1, 0)
+    layers.append(Maxpool(2, 2))
+    add_conv_layer(layers, 6, 16, 5, 1, 0)
+    layers.append(Maxpool(2, 2))
+    layers.append(FlattenLayer())
+    add_fc_layer(layers, 400, 120, Relu, 0.05)
+    add_fc_layer(layers, 120, 84, Relu)
+    add_fc_layer(layers, 84, 10, Softmax)
+    return Network(layers)
+
+
+
+def fat_lenet():
+    layers = []
+    add_conv_layer(layers, 3, 12, 5, 1, 0)
+    layers.append(Maxpool(2, 2))
+    add_conv_layer(layers, 12, 24, 5, 1, 0)
+    layers.append(Maxpool(2, 2))
+    layers.append(FlattenLayer())
+    add_fc_layer(layers, 600, 150, Relu)
+    add_fc_layer(layers, 150, 90, Relu)
+    add_fc_layer(layers, 90, 10, Softmax)
+    return Network(layers)

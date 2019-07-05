@@ -44,10 +44,19 @@ class CifarLoader:
                     self.data = np.genfromtxt(f, dtype=np.float32, delimiter=',', usecols=range(1,3073), max_rows=50000)
         print('Done reading {} read {} rows, took {}'.format(data_path, self.data.shape[0], time()-t_start))
         assert self.data.shape[1] == 32*32*3
-        if normalize:
-            self.data = (self.data - 0.47462174)/0.2513756 # values calculated from train
+        # if normalize:
+        #     self.data = (self.data - 0.47462174)/0.2513756 # values calculated from train
 
         self.data = np.transpose(self.data.reshape(-1,3,32,32), (0,2,3,1))
+        if normalize:
+            # Hardcoded after running calculation on train data only
+            train_means = np.array([0.4924936, 0.4833529, 0.44801897], dtype=np.float32)
+            train_stds = np.array([0.24669416, 0.24318807, 0.26166376], dtype=np.float32)
+
+            self.data = (self.data - train_means)/train_stds
+
+        if normalize:
+            self.data.mean()
 
         self.reset()
 
