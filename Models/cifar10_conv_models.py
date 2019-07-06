@@ -27,6 +27,19 @@ def conv_net2():
     return Network(layers)
 
 
+def conv_net2_gap():
+    layers = []
+    add_conv_layer(layers, 3, 16, 5, 2)
+    layers.append(Maxpool(2, 2))
+    add_conv_layer(layers, 16, 32, 3, 1)
+    layers.append(Maxpool(2, 2))
+    add_conv_layer(layers, 32, 64, 3, 1)
+    layers.append(GlobalAveragePool())
+    layers.append(FlattenLayer())
+    add_fc_layer(layers, 64, 10, Softmax)
+    return Network(layers)
+
+
 def conv_net3():
     layers = []
     add_conv_layer(layers, 3, 16, 7, 1)
@@ -61,6 +74,25 @@ def conv_net4():
     return Network(layers)
 
 
+def conv_net4_gap():
+    layers = []
+    add_conv_layer(layers, 3, 16, 3, 1)
+    layers.append(Maxpool(2, 2))
+    add_conv_layer(layers, 16, 16, 3, 1)
+    layers.append(Maxpool(2, 2))
+    add_conv_layer(layers, 16, 32, 3, 1)
+    add_conv_layer(layers, 32, 16, 1, 1)
+    add_conv_layer(layers, 16, 32, 3, 1)
+    layers.append(Maxpool(2, 2))
+    add_conv_layer(layers, 32, 64, 3, 1)
+    add_conv_layer(layers, 64, 32, 1, 1)
+    add_conv_layer(layers, 32, 64, 3, 1)
+    layers.append(GlobalAveragePool())
+    layers.append(FlattenLayer())
+    add_fc_layer(layers, 64, 10, Softmax)
+    return Network(layers)
+
+
 def lenet():
     layers = []
     add_conv_layer(layers, 3, 6, 5, 1, 0)
@@ -85,7 +117,6 @@ def lenet_dropout():
     add_fc_layer(layers, 120, 84, Relu)
     add_fc_layer(layers, 84, 10, Softmax)
     return Network(layers)
-
 
 
 def fat_lenet():

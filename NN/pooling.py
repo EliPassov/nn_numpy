@@ -1,5 +1,5 @@
 import numpy as np
-from .base import StaticLayer
+from NN.base import StaticLayer
 
 
 class Maxpool(StaticLayer):
@@ -80,10 +80,27 @@ class Maxpool(StaticLayer):
         return result
 
 
+class GlobalAveragePool(StaticLayer):
+    def forward(self, X):
+        for i in range(1, len(X.shape) - 1):
+            X = X.mean(i, keepdims=True)
+        return X
+
+    def backward_chain(self, X, y, chain):
+        return np.tile(chain, (1,) +  tuple(X.shape[1:-1]) + (1,)) / (X.size // (X.shape[0] * X.shape[-1]))
+
+
 if __name__ == '__main__':
     mp = Maxpool(2,2,0)
+    gap = GlobalAveragePool()
 
     input = np.array([[[1,2,5,6],[3,4,7,8]],[[7,8,9,10],[5,6,11,12]]])
+    input = np.expand_dims(input, -1)
 
     print(mp.forward(input))
-    print(mp.backward_chain(None, None, np.array([[[1,3]],[[2,4]]])))
+    print(mp.backward_chain(input, None, np.array([[[1,3]],[[2,4]]])))
+
+    # gap_input = np.expand_dims(input, 0)
+    gap_input = np.tile(input,(1,1,1,4))
+    print(gap.forward(gap_input))
+    print(gap.backward_chain(gap_input, None, np.array([[[[1,1,1,1]]]])))
