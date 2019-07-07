@@ -44,9 +44,9 @@ Run training of a network by loading the network, specifying the train and valid
 checkpoints and the run's log. 
 
 * **The Network** - 
-All network configurations are documented separately and can be found by name in Models/cifar10_models.py  
+All network configurations are documented separately and can be found by name in Models/cifar10_conv_models (Note the cifar10_fc_models file is not up to date, as regularizations have been moved to the .json config)  
 To create your own network, simply add a new function creating the network in the file and specify components using the 
-Network class constructor and create_layers function.
+Network class constructor, layers classes and create_layers helper functions.
 * **Train configuraion** - A .json file containing the training configuration is also required. If not is provided, 
  the code will use the default file from the main folder: *training_config.json* which also contains all the argument 
  you can set.

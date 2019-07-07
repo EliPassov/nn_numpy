@@ -30,7 +30,7 @@ class Network:
     @classmethod
     def get_forward_network(cls, layers):
         print('Loading network for forward pass only')
-        return cls(layers, None, None)
+        return cls(layers, None)
 
     def forward_prop(self, X, is_train=True, time_layers=False):
         last = X

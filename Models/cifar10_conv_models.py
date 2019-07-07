@@ -93,6 +93,27 @@ def conv_net4_gap():
     return Network(layers)
 
 
+def conv_net5():
+    layers = []
+    add_conv_layer(layers, 3, 16, 5, 1)
+    layers.append(Maxpool(2, 2))
+    add_conv_layer(layers, 16, 24, 3, 1)
+    layers.append(Maxpool(2, 2))
+    add_conv_layer(layers, 24, 48, 3, 1)
+    add_conv_layer(layers, 48, 24, 1, 1)
+    add_conv_layer(layers, 24, 48, 3, 1)
+    layers.append(Maxpool(2, 2))
+    add_conv_layer(layers, 48, 64, 3, 1)
+    add_conv_layer(layers, 64, 32, 1, 1)
+    add_conv_layer(layers, 32, 64, 3, 1)
+    add_conv_layer(layers, 64, 32, 1, 1)
+    add_conv_layer(layers, 32, 64, 3, 1)
+    layers.append(FlattenLayer())
+    add_fc_layer(layers, 1024, 256, Relu)
+    add_fc_layer(layers, 256, 10, Softmax)
+    return Network(layers)
+
+
 def lenet():
     layers = []
     add_conv_layer(layers, 3, 6, 5, 1, 0)

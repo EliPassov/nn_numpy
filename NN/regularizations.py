@@ -1,6 +1,6 @@
 import numpy as np
 
-from .base import MultiplicativeWeightsLayer, StaticLayer
+from .base import MultiplicativeWeightsLayer, StaticLayer, WeightsLayer
 
 
 class WeightRegularization:
@@ -60,6 +60,24 @@ class DropOut(StaticLayer):
         res = chain.copy()
         res = res * self.drop_indices
         return res
+
+
+class BatchNorm(WeightsLayer):
+    def __init__(self, size, w=None):
+        super(BatchNorm, self).__init__(size, w)
+
+    def init_weights(self, size):
+        self.gamma = np.zeros(size[-1])
+        self.beta = np.zeros(size[-1])
+
+    def forward(self, X):
+        return (X - X.mean(0) / (X.std(0) + 1e-10)) * np.tile(self.gamma, X.shape[:3]+(1,)) + np.tile(self.beta, X.shape[:3]+(1,))
+
+    def backward_chain(self, X, y, chain):
+        pass
+
+    def delta(self, X, chain):
+        pass
 
 
 if __name__ == '__main__':
