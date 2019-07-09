@@ -10,7 +10,7 @@ def conv_net1():
     add_conv_layer(layers, 16, 16, 5, 1)
     layers.append(FlattenLayer())
     add_fc_layer(layers, 1024, 64, Relu)
-    add_fc_layer(layers, 64, 10, Softmax)
+    add_fc_layer(layers, 64, 10, None)
     return Network(layers)
 
 
@@ -23,7 +23,7 @@ def conv_net2():
     add_conv_layer(layers, 32, 64, 3, 1)
     layers.append(FlattenLayer())
     add_fc_layer(layers, 1024, 64, Relu)
-    add_fc_layer(layers, 64, 10, Softmax)
+    add_fc_layer(layers, 64, 10, None)
     return Network(layers)
 
 
@@ -36,7 +36,7 @@ def conv_net2_gap():
     add_conv_layer(layers, 32, 64, 3, 1)
     layers.append(GlobalAveragePool())
     layers.append(FlattenLayer())
-    add_fc_layer(layers, 64, 10, Softmax)
+    add_fc_layer(layers, 64, 10, None)
     return Network(layers)
 
 
@@ -51,7 +51,7 @@ def conv_net3():
     add_conv_layer(layers, 32, 32, 3, 1)
     layers.append(FlattenLayer())
     add_fc_layer(layers, 512, 128, Relu)
-    add_fc_layer(layers, 128, 10, Softmax)
+    add_fc_layer(layers, 128, 10, None)
     return Network(layers)
 
 
@@ -70,7 +70,7 @@ def conv_net4():
     add_conv_layer(layers, 32, 64, 3, 1)
     layers.append(FlattenLayer())
     add_fc_layer(layers, 1024, 256, Relu)
-    add_fc_layer(layers, 256, 10, Softmax)
+    add_fc_layer(layers, 256, 10, None)
     return Network(layers)
 
 
@@ -89,7 +89,7 @@ def conv_net4_gap():
     add_conv_layer(layers, 32, 64, 3, 1)
     layers.append(GlobalAveragePool())
     layers.append(FlattenLayer())
-    add_fc_layer(layers, 64, 10, Softmax)
+    add_fc_layer(layers, 64, 10, None)
     return Network(layers)
 
 
@@ -110,7 +110,7 @@ def conv_net5():
     add_conv_layer(layers, 32, 64, 3, 1)
     layers.append(FlattenLayer())
     add_fc_layer(layers, 1024, 256, Relu)
-    add_fc_layer(layers, 256, 10, Softmax)
+    add_fc_layer(layers, 256, 10, None)
     return Network(layers)
 
 
@@ -123,7 +123,7 @@ def lenet():
     layers.append(FlattenLayer())
     add_fc_layer(layers, 400, 120, Relu)
     add_fc_layer(layers, 120, 84, Relu)
-    add_fc_layer(layers, 84, 10, Softmax)
+    add_fc_layer(layers, 84, 10, None)
     return Network(layers)
 
 
@@ -136,7 +136,7 @@ def lenet_dropout():
     layers.append(FlattenLayer())
     add_fc_layer(layers, 400, 120, Relu, 0.05)
     add_fc_layer(layers, 120, 84, Relu)
-    add_fc_layer(layers, 84, 10, Softmax)
+    add_fc_layer(layers, 84, 10, None)
     return Network(layers)
 
 
@@ -149,5 +149,5 @@ def fat_lenet():
     layers.append(FlattenLayer())
     add_fc_layer(layers, 600, 150, Relu)
     add_fc_layer(layers, 150, 90, Relu)
-    add_fc_layer(layers, 90, 10, Softmax)
+    add_fc_layer(layers, 90, 10, None)
     return Network(layers)

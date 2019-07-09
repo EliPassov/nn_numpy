@@ -7,11 +7,11 @@ from .base import *
 from .regularizations import *
 from .layers import *
 from .activations import *
-from .losses import CrossEntropy
+from .losses import SoftmaxCrossEntropy
 
 
 class Network:
-    def __init__(self, layers, loss_layer=CrossEntropy()):
+    def __init__(self, layers, loss_layer=SoftmaxCrossEntropy()):
         assert loss_layer is None or isinstance(loss_layer, LossLayer)
         for layer in layers:
             assert isinstance(layer, Layer)
@@ -99,10 +99,11 @@ def load_forward_net(net_layers_path):
     return Network.get_forward_network(layers)
 
 
-def add_fc_layer(layers, prev_neurons,  neurons, non_linearity, dropout_rate=None):
+def add_fc_layer(layers, prev_neurons,  neurons, non_linearity=None, dropout_rate=None):
     layers.append(FullyConnected((prev_neurons, neurons)))
     layers.append(Bias(neurons))
-    layers.append(non_linearity())
+    if non_linearity is not None:
+        layers.append(non_linearity())
     if dropout_rate is not None and dropout_rate > 0:
         layers.append(DropOut(dropout_rate))
 

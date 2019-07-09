@@ -55,6 +55,28 @@ class CrossEntropy2Vals(LossLayer):
         return res
 
 
+class SoftmaxCrossEntropy(LossLayer):
+    def __init__(self):
+        super(SoftmaxCrossEntropy, self).__init__()
+        self.softmax_result_cache = None
+
+    def forward(self, X, ground_truth):
+        # Softmax
+        assert len(X.shape) == 2
+        # Subtract maximum value prior to applying exponent for numeric stability
+        e = np.exp(X - extend_and_repeat_axis(X.max(axis=1), X.shape[1], 1))
+        sum = extend_and_repeat_axis(e.sum(axis=1), X.shape[1], 1)
+        res =  np.divide(e, sum)
+        self.softmax_result_cache = res
+        # Cross entropy
+        shape = res.shape
+        assert shape == ground_truth.shape
+        return -(ground_truth * np.log(res + EPSILON)).sum(1)
+
+    def backward_chain(self, X, ground_truth):
+        return self.softmax_result_cache - ground_truth
+
+
 class CrossEntropy(LossLayer):
     def forward(self, X, ground_truth):
         shape = X.shape
